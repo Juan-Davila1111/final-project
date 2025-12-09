@@ -8,10 +8,8 @@ export const getAllUsers = async (req, res) => {
         const { email: emailUser } = req.user
 
         const users = await User.find({ email: { $not: { $eq: emailUser } } }).select("-password")
-        const count = await User.estimatedDocumentCount()
 
-        console.log(users, count)
-        res.status(200).json({ users, count })
+        res.status(200).json({ users })
 
     } catch (error) {
         console.log("Error en getAllUsers", error)
@@ -73,39 +71,40 @@ export const deleteUser = async (req, res) => {
     const { id } = req.params
 
     try {
-        const user = await User.findOneAndDelete(id)
-        console.log(user)
-        if (!user)
+        const user = await User.deleteOne({ _id: id })
+        if (user.deletedCount === 0)
             return res.status(400).json({ message: "Usuario no encontrado." })
 
-        res.status(204).json({ message: "Usuario eliminado." })
+        res.status(200).json({ message: "Usuario eliminado." })
     } catch (error) {
         console.log("Error en deleteUser", error)
         res.status(500).json({ message: "Internal server error." })
     }
 }
 
+
+//TODO: Revisar lo de las contraseñas
 export const updateUser = async (req, res) => {
     const { id } = req.params
     const { name, email, phone, role, password } = req.body
 
-    signupVerification({ name, email, password, phone, role }, res)
+    // signupVerification({ name, email, password, phone, role }, res)
     try {
 
         const oldUser = await User.findById(id)
+        if (!oldUser)
+            return res.status(404).json({ message: "Usuario no encontrado" })
 
-        const isNewPassword = await bcrypt.compare(password, oldUser.password)
+        const isNotNewPassword = await bcrypt.compare(password, oldUser.password)
 
-        if (!isNewPassword) {
-            console.log('Entró al condicional')
+        if (isNotNewPassword) {
             const userUpdated = await User.findByIdAndUpdate(id,
-                { name, email, phone, role },
+                { name, email, phone, role, },
                 { new: true })
 
-            return res.status(204).json({ message: "El usuario se actualizó correctamente.", user: userUpdated })
+            return res.status(200).json({ message: "El usuario se actualizó correctamente.", user: userUpdated })
         }
 
-        console.log("No entró condicional")
         const salt = await bcrypt.genSalt(10)
         const newPassword = await bcrypt.hash(password, salt)
 
@@ -114,7 +113,7 @@ export const updateUser = async (req, res) => {
             { new: true }
         )
 
-        res.status(204).json({ user: userUpdated, message: "El usuario se actualizó correctamente." })
+        res.status(200).json({ user: userUpdated, message: "El usuario se actualizó correctamente." })
 
     } catch (error) {
         console.log("Error en updateUser", error)

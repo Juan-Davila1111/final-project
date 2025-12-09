@@ -8,12 +8,17 @@ export const ProtectedRoute = async (req, res, next) => {
 
         if (!token)
             return res.status(401).json({ message: "No autorizado" })
-        
+
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
         const user = await User.findById(decoded.user._id).select("-password")
 
-        if(!user)
+        console.log(decoded)
+        console.log(user)
+
+        if (!user) {
+            res.cookie("jwt", "", { maxAge: 0 })
             return res.status(404).json({ message: "No autorizado." })
+        }
 
         req.user = user
 
@@ -27,7 +32,7 @@ export const ProtectedRoute = async (req, res, next) => {
 export const OnlyAdmins = (req, res, next) => {
     const user = req.user
 
-    if(user.role !== "admin")
+    if (user.role !== "admin")
         return res.status(401).json({ message: "No autorizado porque no es admin" })
 
     next()

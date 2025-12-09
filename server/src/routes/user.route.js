@@ -9,7 +9,6 @@ router.get('/:id', ProtectedRoute, OnlyAdmins, getOneUser)
 router.post('/', ProtectedRoute, OnlyAdmins, createUser)
 router.delete('/:id', ProtectedRoute, OnlyAdmins, deleteUser)
 router.put('/:id', ProtectedRoute, updateUser)
-
 // Todo: Hacer la comprobación de subir imagen en base 64, front requerido
 router.post('/update-img', ProtectedRoute, updateImg)
 
