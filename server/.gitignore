@@ -1,0 +1,51 @@
+# --- Archivos del sistema ---
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Dependencias ---
+node_modules/
+vendor/
+
+# --- Entornos virtuales ---
+.venv/
+venv/
+ENV/
+
+# --- Compilados / builds ---
+dist/
+build/
+out/
+target/
+
+# --- IDEs / editores ---
+# VSCode
+.vscode/
+# JetBrains
+.idea/
+*.iml
+# Eclipse
+.project
+.classpath
+.settings/
+
+# --- Archivos temporales ---
+*.tmp
+*.swp
+*.swo
+*.bak
+
+# --- Variables de entorno ---
+.env
+.env.*
+*.env
+
+# --- Otros ---
+coverage/
+.cache/
